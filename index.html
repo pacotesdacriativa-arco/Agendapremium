@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lavender Agenda - Premium</title>
+    <!-- Fonte Moderna -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Estilos Gerais e Cores Lilás */
+        :root {
+            --lilas-principal: #9d81ba;
+            --lilas-claro: #f3eefb;
+            --lilas-escuro: #6f538c;
+            --branco: #ffffff;
+            --cinza-texto: #555555;
+            --sucesso: #6ec071;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: #faf8fd;
+            color: var(--cinza-texto);
+            display: flex;
+            justify-content: center;
+            padding: 20px 10px;
+        }
+
+        /* Container do Celular (Visual de App) */
+        .app-container {
+            width: 100%;
+            max-width: 410px;
+            background: var(--branco);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(157, 129, 186, 0.15);
+            overflow: hidden;
+            padding: 24px;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--lilas-principal), var(--lilas-claro));
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: var(--branco);
+            box-shadow: 0 4px 12px rgba(157, 129, 186, 0.3);
+        }
+
+        h2 { color: var(--lilas-escuro); font-size: 20px; font-weight: 600; }
+        p.subtitle { font-size: 13px; color: #999; margin-top: 4px; }
+
+        h3 {
+            font-size: 15px;
+            color: var(--lilas-escuro);
+            margin: 20px 0 10px;
+            font-weight: 500;
+        }
+
+        /* Sessão de Serviços */
+        .grid-servicos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .card-opcao {
+            border: 2px solid var(--lilas-claro);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--branco);
+        }
+
+        .card-opcao:hover, .card-opcao.selecionado {
+            border-color: var(--lilas-principal);
+            background-color: var(--lilas-claro);
+            transform: translateY(-2px);
+        }
+
+        .card-opcao h4 { font-size: 13px; color: var(--lilas-escuro); }
+        .card-opcao p { font-size: 12px; font-weight: bold; margin-top: 4px; color: #666; }
+
+        /* Lista Horizontal de Dias */
+        .carrossel-dias {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        .carrossel-dias::-webkit-scrollbar { height: 4px; }
+        .carrossel-dias::-webkit-scrollbar-thumb { background: var(--lilas-claro); border-radius: 10px; }
+
+        .dia-item {
+            min-width: 60px;
+            padding: 10px 5px;
+            background: var(--lilas-claro);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .dia-item.selecionado {
+            background: var(--lilas-principal);
+            color: var(--branco);
+        }
+        .dia-item span { display: block; font-weight: bold; font-size: 15px; }
+
+        /* Grade de Horários */
+        .grid-horarios {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .hora-item {
+            padding: 8px 0;
+            background: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .hora-item.selecionado {
+            background: var(--lilas-escuro);
+            color: var(--branco);
+            border-color: var(--lilas-escuro);
+        }
+        .hora-item.bloqueado {
+            background: #ffeef0;
+            color: #ff7888;
+            border-color: #ffd5d9;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        /* Formulário de Nome */
+        .input-cliente {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--lilas-claro);
+            border-radius: 12px;
+            outline: none;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .input-cliente:focus { border-color: var(--lilas-principal); }
+
+        /* Botão Principal */
+        .btn-confirmar {
+            width: 100%;
+            padding: 14px;
+            background: var(--lilas-principal);
+            color: var(--branco);
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 4px 12px rgba(157, 129, 186, 0.2);
+        }
+        .btn-confirmar:hover { background: var(--lilas-escuro); }
+
+        /* Link de Acesso Admin no Rodapé */
+        .footer-admin {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .btn-admin-trigger {
+            font-size: 12px;
+            color: #bbb;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .btn-admin-trigger:hover { color: var(--lilas-principal); }
+
+        /* Painel Administrativo Oculto */
+        .painel-admin {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--branco);
+            z-index: 10;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .header-admin {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--lilas-claro);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .cards-faturamento {
+            background: var(--lilas-claro);
+            padding: 15px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+        .cards-faturamento h4 { font-size: 12px; color: var(--lilas-escuro); text-transform: uppercase; }
+        .cards-faturamento p { font-size: 24px; font-weight: bold; color: var(--lilas-escuro); }
+
+        .lista-controle-horarios {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .item-controle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #fafafa;
+            border-radius: 10px;
+            border-left: 4px solid var(--lilas-principal);
+        }
+        .btn-bloquear {
+            padding: 6px 12px;
+            background: #ff7888;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-bloquear.ativo {
+            background: var(--sucesso);
+        }
+        .btn-voltar {
+            padding: 6px 12px;
+            background: #eee;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- ================= TELA DA CLIENTE ================= -->
+        <div id="tela-cliente">
+            <header>
+                <div class="avatar">✨</div>
+                <h2>Espaço Lavender</h2>
+                <p class="subtitle">Agende seu momento de autocuidado</p>
+            </header>
+
+            <h3>1. Escolha o Serviço</h3>
+            <div class="grid-servicos">
+                <div class="card-opcao" onclick="selecionarServico(this, 'Alongamento em Gel', 'R$ 120,00')">
+                    <h4>Alongamento Gel</h4>
+                    <p>R$ 120,00</p>
+                </div>
+                <div class="card-opcao" onclick="selecionarServico(this, 'Manicure Simples', 'R$ 50,00')">
+                    <h4>Manicure Simples</h4>
+                    <p>R$ 50,00</p>
+                </div>
+                <div class="card-opcao" onclick="selecionarServico(this, 'Design de Cílios', 'R$ 150,00')">
+                    <h4>Design Cílios</h4>
+                    <p>R$ 150,00</p>
+                </div>
+                <div class="card-opcao" onclick="selecionarServico(this, 'Terapia Facial', 'R$ 180,00')">
+                    <h4>Terapia Facial</h4>
+                    <p>R$ 180,00</p>
+                </div>
+            </div>
+
+            <h3>2. Escolha o Dia (Maio)</h3>
+            <div class="carrossel-dias">
+                <div class="dia-item" onclick="selecionarDia(this, ' Seg, 18')">Seg<span>18</span></div>
+                <div class="dia-item" onclick="selecionarDia(this, ' Ter, 19')">Ter<span>19</span></div>
+                <div class="dia-item" onclick="selecionarDia(this, ' Qua, 20')">Qua<span>20</span></div>
+                <div class="dia-item" onclick="selecionarDia(this, ' Qui, 21')">Qui<span>21</span></div>
+                <div class="dia-item" onclick="selecionarDia(this, ' Sex, 22')">Sex<span>22</span></div>
+            </div>
+
+            <h3>3. Horários Disponíveis</h3>
+            <div class="grid-horarios" id="container-horarios-cliente">
+                <!-- Gerado via JavaScript -->
+            </div>
+
+            <h3>4. Seu Nome</h3>
+            <input type="text" id="nome-cliente" class="input-cliente" placeholder="Digite seu nome completo">
+
+            <button class="btn-confirmar" onclick="enviarAgendamento()">Confirmar Agendamento 💜</button>
+
+            <div class="footer-admin">
+                <span class="btn-admin-trigger" onclick="entrarComoAdmin()">⚙️ Área da Profissional</span>
+            </div>
+        </div>
+
+        <!-- ================= PAINEL DA PROFISSIONAL (PROTEGIDO) ================= -->
+        <div id="tela-admin" class="painel-admin">
+            <div class="header-admin">
+                <h3>Painel de Controle</h3>
+                <button class="btn-voltar" onclick="fecharAdmin()">Sair</button>
+            </div>
+
+            <div class="cards-faturamento">
+                <h4>Previsão de Faturamento</h4>
+                <p id="faturamento-valor">R$ 3.420,00</p>
+            </div>
+
+            <h3 style="margin-top: 0;">Bloqueio de Horários do Dia</h3>
+            <p class="subtitle" style="margin-bottom: 15px;">Horários em vermelho somem do site das clientes.</p>
+            
+            <div class="lista-controle-horarios" id="container-controle-admin">
+                <!-- Gerado via JavaScript -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- LÓGICA DO SISTEMA -->
+    <script>
+        // Configurações passadas por você
+        const TELEFONE_WHATSAPP = "5511951136640";
+        const SENHA_CORRETA = "mel8787";
+
+        // Banco de dados temporário de horários
+        let horariosDoDia = [
+            { hora: "09:00", bloqueado: false },
+            { hora: "10:30", bloqueado: false },
+            { hora: "13:00", bloqueado: false },
+            { hora: "14:30", bloqueado: false },
+            { hora: "16:00", bloqueado: false },
+            { hora: "17:30", bloqueado: false }
+        ];
+
+        // Variáveis de seleção da cliente
+        let servicoSelecionado = "";
+        let precoSelecionado = "";
+        let diaSelecionado = "";
+        let horaSelecionada = "";
+
+        // Inicializa as telas
+        function iniciarSistema() {
+            renderizarHorariosCliente();
+            renderizarHorariosAdmin();
+        }
+
+        // Renderiza horários na visão da cliente
+        function renderizarHorariosCliente() {
+            const container = document.getElementById('container-horarios-cliente');
+            container.innerHTML = "";
+            
+            horariosDoDia.forEach(h => {
+                if (!h.bloqueado) {
+                    const div = document.createElement('div');
+                    div.className = "hora-item";
+                    div.innerText = h.hora;
+                    div.onclick = function() {
+                        document.querySelectorAll('#container-horarios-cliente .hora-item').forEach(el => el.classList.remove('selecionado'));
+                        div.classList.add('selecionado');
+                        horaSelecionada = h.hora;
+                    };
+                    container.appendChild(div);
+                }
+            });
+        }
+
+        // Renderiza lista de bloqueio na visão admin
+        function renderizarHorariosAdmin() {
+            const container = document.getElementById('container-controle-admin');
+            container.innerHTML = "";
+
+            horariosDoDia.forEach((h, index) => {
+                const div = document.createElement('div');
+                div.className = "item-controle";
+                
+                // Muda o texto do botão baseado no status de bloqueio
+                const textoBotao = h.bloqueado ? "Liberar" : "Bloquear";
+                const classeBotao = h.bloqueado ? "btn-bloquear ativo" : "btn-bloquear";
+
+                div.innerHTML = `
+                    <strong>${h.hora}</strong>
+                    <button class="${classeBotao}" onclick="alternarBloqueio(${index})">${textoBotao}</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Função de Bloqueio Relâmpago
+        function alternarBloqueio(index) {
+            horariosDoDia[index].bloqueado = !horariosDoDia[index].bloqueado;
+            renderizarHorariosAdmin();
+            renderizarHorariosCliente(); // Atualiza em tempo real para a cliente
+        }
+
+        // Seleção de Serviços e Dias
+        function selecionarServico(elemento, nome, preco) {
+            document.querySelectorAll('.card-opcao').forEach(el => el.classList.remove('selecionado'));
+            elemento.classList.add('selecionado');
+            servicoSelecionado = nome;
+            precoSelecionado = preco;
+        }
+
+        function selecionarDia(elemento, dia) {
+            document.querySelectorAll('.dia-item').forEach(el => el.classList.remove('selecionado'));
+            elemento.classList.add('selecionado');
+            diaSelecionado = dia;
+        }
+
+        // Envia para o WhatsApp correto com a mensagem formatada
+        function enviarAgendamento() {
+            const nome = document.getElementById('nome-cliente').value;
+
+            if (!servicoSelecionado || !diaSelecionado || !horaSelecionada || !nome) {
+                alert("Por favor, preencha todos os campos (Serviço, Dia, Horário e seu Nome)!");
+                return;
+            }
+
+            const mensagem = `Olá! Gostaria de confirmar um agendamento:\n\n` +
+                             `💜 *Cliente:* ${nome}\n` +
+                             `💅 *Serviço:* ${servicoSelecionado} (${precoSelecionado})\n` +
+                             `📅 *Data:* ${diaSelecionado} de Maio\n` +
+                             `⏰ *Horário:* ${horaSelecionada}\n\n` +
+                             `Aguardo confirmação! ✨`;
+
+            const urlTexto = encodeURIComponent(mensagem);
+            window.open(`https://wa.me/${TELEFONE_WHATSAPP}?text=${urlTexto}`, '_blank');
+        }
+
+        // Validação de segurança por Senha
+        function entrarComoAdmin() {
+            const tentativaSenha = prompt("Digite a senha de acesso da profissional:");
+            
+            if (tentativaSenha === SENHA_CORRETA) {
+                document.getElementById('tela-admin').style.display = 'block';
+            } else if (tentativaSenha !== null) {
+                alert("Senha incorreta! Acesso negado.");
+            }
+        }
+
+        function fecharAdmin() {
+            document.getElementById('tela-admin').style.display = 'none';
+        }
+
+        // Executa ao carregar
+        iniciarSistema();
+    </script>
+</body>
+</html>
